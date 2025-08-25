@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+  </head>
+  <body>
+    <h3>Attendance System</h3>
+
+    <label>Center: 
+      <select id="center">
+        <option value="Vijaynagar">Vijaynagar</option>
+        <option value="Ashiyana">Ashiyana</option>
+        <option value="BoringRoad">Boring Road</option>
+        <option value="Sasaram">Sasaram</option>
+      </select>
+    </label><br><br>
+
+    <label>Month: <input type="number" id="month" min="1" max="12" /></label><br><br>
+    <label>Year: <input type="number" id="year" value="2025" /></label><br><br>
+    <label>Date: <input type="number" id="date" min="1" max="31" /></label><br><br>
+
+    <button onclick="loadStudents()">Load Students</button>
+    <div id="studentList"></div>
+    <br>
+    <button id="saveBtn" onclick="save()">Save Attendance</button>
+
+    <script>
+      let students = [];
+
+      function loadStudents() {
+        let center = document.getElementById("center").value;
+
+        google.script.run.withSuccessHandler(function(data){
+          students = data;
+          let html = "";
+          data.forEach(function(stu){
+            html += "<input type='checkbox' value='" + stu.name + "' /> " + stu.level + " - " + stu.name + "<br>";
+          });
+          document.getElementById("studentList").innerHTML = html;
+        }).getStudents(center);
+      }
+
+      function save() {
+        // disable button after first click
+        document.getElementById("saveBtn").disabled = true;
+
+        let center = document.getElementById("center").value;
+        let month = document.getElementById("month").value;
+        let year = document.getElementById("year").value;
+        let date = document.getElementById("date").value;
+
+        let present = [];
+        document.querySelectorAll("#studentList input:checked").forEach(function(cb){
+          present.push(cb.value);
+        });
+
+        google.script.run.withSuccessHandler(function(msg){
+          alert(msg);
+          document.getElementById("saveBtn").disabled = false; // re-enable after save
+        }).saveAttendance(month, year, date, present, center);
+      }
+    </script>
+  </body>
+</html>
